@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Даня ты лох</title>
+  <style>
+    body { margin: 0; background: #000; overflow: hidden; cursor: pointer; }
+    canvas { display: block; }
+  </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<script>
+const canvas = document.getElementById("c");
+const ctx = canvas.getContext("2d");
+
+let w = canvas.width = window.innerWidth;
+let h = canvas.height = window.innerHeight;
+
+const WHITE_SHADES = ["#ffffff", "#f8fafc", "#e2e8f0", "#cbd5e1"];
+const particles = [];
+const COUNT = 5500;
+
+// 1. Генерация точек 3D-сердца
+const heartCoords = [];
+while (heartCoords.length < COUNT) {
+  const x = (Math.random() * 2 - 1) * 1.4;
+  const y = (Math.random() * 2 - 1) * 1.4;
+  const z = (Math.random() * 2 - 1) * 1.4;
+  const a = x * x + (9 / 4) * y * y + z * z - 1;
+  const val = a * a * a - x * x * z * z * z - (9 / 80) * y * y * z * z * z;
+
+  if (val <= 0 && val >= -0.17) {
+    heartCoords.push({ x: x, y: -z, z: y });
+  }
+}
+
+// 2. Генерация точек для текста "Даня ты лох"
+let textCoords = [];
+function buildTextCoords() {
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext("2d");
+
+  octx.fillStyle = "#fff";
+  octx.textAlign = "center";
+  octx.textBaseline = "middle";
+
+  if (w < 650) {
+    // На телефоне — в две крупные строки
+    const fontSize = Math.min(w * 0.22, 95);
+    octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    octx.fillText("Даня", w / 2, h / 2 - fontSize * 0.6);
+    octx.fillText("ты лох", w / 2, h / 2 + fontSize * 0.6);
+  } else {
+    // На компьютере — в одну строку
+    const fontSize = Math.min(w * 0.12, 135);
+    octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+    octx.fillText("Даня ты лох", w / 2, h / 2);
+  }
+
+  const img = octx.getImageData(0, 0, w, h).data;
+  const pts = [];
+  const step = w < 650 ? 2 : 3;
+
+  for (let y = 0; y < h; y += step) {
+    for (let x = 0; x < w; x += step) {
+      if (img[(y * w + x) * 4 + 3] > 128) {
+        pts.push({ x, y });
+      }
+    }
+  }
+  textCoords = pts;
+}
+buildTextCoords();
+
+window.addEventListener("resize", () => {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+  buildTextCoords();
+});
+
+for (let i = 0; i < COUNT; i++) {
+  particles.push({
+    hx: heartCoords[i].x,
+    hy: heartCoords[i].y,
+    hz: heartCoords[i].z,
+    x: w / 2,
+    y: h / 2,
+    vx: 0,
+    vy: 0,
+    size: Math.random() * 1.5 + 0.6,
+    color: WHITE_SHADES[Math.floor(Math.random() * WHITE_SHADES.length)],
+    speed: 0.045 + Math.random() * 0.045
+  });
+}
+
+let state = "heart";
+let stateTimer = 0;
+
+function triggerExplode() {
+  state = "explode";
+  stateTimer = 0;
+  for (let i = 0; i < COUNT; i++) {
+    const p = particles[i];
+    const ang = Math.random() * Math.PI * 2;
+    const force = 5 + Math.random() * 15;
+    p.vx = Math.cos(ang) * force;
+    p.vy = Math.sin(ang) * force;
+  }
+}
+
+function resetToHeart() {
+  state = "heart";
+  stateTimer = 0;
+}
+
+window.addEventListener("pointerdown", () => {
+  if (state === "heart") triggerExplode();
+  else resetToHeart();
+});
+
+let time = 0;
+function animate() {
+  ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+  ctx.fillRect(0, 0, w, h);
+
+  stateTimer++;
+  if (state === "heart" && stateTimer > 180) {
+    triggerExplode();
+  } else if (state === "explode" && stateTimer > 40) {
+    state = "text";
+    stateTimer = 0;
+  }
+
+  const cx = w / 2;
+  const cy = h / 2;
+  const scale = Math.min(w, h) * 0.27;
+  const beat = 1 + Math.sin(time * 3.5) * 0.045;
+  const rotY = time * 0.65;
+  const cosY = Math.cos(rotY);
+  const sinY = Math.sin(rotY);
+
+  ctx.globalCompositeOperation = "lighter";
+
+  for (let i = 0; i < COUNT; i++) {
+    const p = particles[i];
+
+    if (state === "heart") {
+      const rx = (p.hx * cosY - p.hz * sinY) * beat;
+      const rz = (p.hx * sinY + p.hz * cosY) * beat;
+      const ry = p.hy * beat;
+      const fov = 3.2 / (3.2 + rz);
+
+      const tx = cx + rx * scale * fov;
+      const ty = cy + ry * scale * fov;
+
+      p.x += (tx - p.x) * 0.12;
+      p.y += (ty - p.y) * 0.12;
+      ctx.globalAlpha = Math.max(0.25, Math.min(0.95, fov * 0.85));
+    } else if (state === "explode") {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vx *= 0.92;
+      p.vy *= 0.92;
+      ctx.globalAlpha = 0.85;
+    } else if (state === "text") {
+      const target = textCoords[i % textCoords.length];
+      if (target) {
+        p.x += (target.x - p.x) * p.speed;
+        p.y += (target.y - p.y) * p.speed;
+      }
+      ctx.globalAlpha = 0.95;
+    }
+
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  ctx.globalCompositeOperation = "source-over";
+  time += 0.025;
+  requestAnimationFrame(animate);
+}
+
+animate();
+</script>
+</body>
+</html>
