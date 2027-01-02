@@ -1,192 +1,293 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="uk">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Даня ты лох</title>
+  <title>Між нами залишилась тиша</title>
   <style>
-    body { margin: 0; background: #000; overflow: hidden; cursor: pointer; }
-    canvas { display: block; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #000;
+      color: #fff;
+      font-family: 'Georgia', serif;
+      overflow: hidden;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1;
+    }
+    .overlay {
+      position: relative;
+      z-index: 2;
+      max-width: 680px;
+      width: 90%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 28px 24px;
+      text-align: center;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      border-radius: 18px;
+      border: 1px solid rgba(239, 68, 68, 0.25);
+      box-shadow: 0 0 35px rgba(239, 68, 68, 0.15);
+      scrollbar-width: none;
+    }
+    .overlay::-webkit-scrollbar { display: none; }
+    h1 {
+      font-size: 1.5rem;
+      font-weight: normal;
+      letter-spacing: 1px;
+      color: #fca5a5;
+      text-shadow: 0 0 12px rgba(239, 68, 68, 0.8);
+      margin: 0 0 22px 0;
+    }
+    .stanza {
+      margin-bottom: 18px;
+      font-size: 1.05rem;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.82);
+      transition: all 0.5s ease;
+    }
+    .stanza.active {
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(255, 77, 109, 0.95);
+      transform: scale(1.03);
+    }
+    .btn-voice {
+      margin-top: 10px;
+      padding: 12px 26px;
+      font-size: 1rem;
+      font-family: inherit;
+      color: #fff;
+      background: rgba(220, 38, 38, 0.35);
+      border: 1px solid #ef4444;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(239, 68, 68, 0.4);
+      transition: 0.3s;
+    }
+    .btn-voice:hover {
+      background: rgba(239, 68, 68, 0.65);
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.8);
+    }
+    @media (max-width: 600px) {
+      h1 { font-size: 1.25rem; }
+      .stanza { font-size: 0.95rem; line-height: 1.55; }
+    }
   </style>
 </head>
 <body>
+
 <canvas id="c"></canvas>
+
+<div class="overlay" id="box">
+  <h1 id="title">«Між нами залишилась тиша»</h1>
+
+  <div class="stanza" data-text="Я так давно тебе не бачу, що час стирає силует. Та іноді від болю плачу, хоча давно минув сюжет.">
+    я так давно тебе не бачу,<br>
+    що час стирає силует.<br>
+    та іноді від болю плачу,<br>
+    хоча давно минув сюжет.
+  </div>
+
+  <div class="stanza" data-text="Твоє ім’я звучить несміло у спогадах минулих днів. Ми так багато не зуміли, не зберегли своїх світів.">
+    твоє ім’я звучить несміло<br>
+    у спогадах минулих днів.<br>
+    ми так багато не зуміли,<br>
+    не зберегли своїх світів.
+  </div>
+
+  <div class="stanza" data-text="Я досі пам’ятаю ночі, коли мовчання було зайвим, коли дивились прямо в очі і вірили словам невчасним.">
+    я досі пам’ятаю ночі,<br>
+    коли мовчання було зайвим,<br>
+    коли дивились прямо в очі<br>
+    і вірили словам невчасним.
+  </div>
+
+  <div class="stanza" data-text="Тепер між нами — кілометри, чужі думки, холодний час. І навіть ті знайомі метри вже не повернуть більше нас.">
+    тепер між нами — кілометри,<br>
+    чужі думки, холодний час.<br>
+    і навіть ті знайомі метри<br>
+    вже не повернуть більше нас.
+  </div>
+
+  <div class="stanza" data-text="Я не шукаю виправдання, не звинувачую тебе. Лиш іноді приходить усвідомлення, що щось важливе вже мине.">
+    я не шукаю виправдання,<br>
+    не звинувачую тебе.<br>
+    лиш іноді приходить усвідомлення,<br>
+    що щось важливе вже мине.
+  </div>
+
+  <div class="stanza" data-text="І, може, ми зустрінемось випадково, серед чужих облич і метушні. Та не скажу тобі ні слова — бо ми давно вже не одні.">
+    і, може, ми зустрінемось випадково,<br>
+    серед чужих облич і метушні.<br>
+    та не скажу тобі ні слова —<br>
+    бо ми давно вже не одні.
+  </div>
+
+  <button class="btn-voice" id="voiceBtn">🔊 Слухати вірш</button>
+</div>
+
 <script>
+// === 1. ОЗВУЧЕННЯ ТЕКСТУ ГОЛОСОМ ===
+const btn = document.getElementById("voiceBtn");
+const stanzas = Array.from(document.querySelectorAll(".stanza"));
+let isSpeaking = false;
+let currentIdx = 0;
+
+function stopSpeech() {
+  window.speechSynthesis.cancel();
+  isSpeaking = false;
+  btn.textContent = "🔊 Слухати вірш";
+  stanzas.forEach(s => s.classList.remove("active"));
+}
+
+function speakNext() {
+  if (!isSpeaking || currentIdx >= stanzas.length) {
+    stopSpeech();
+    return;
+  }
+
+  stanzas.forEach(s => s.classList.remove("active"));
+  const activeEl = stanzas[currentIdx];
+  activeEl.classList.add("active");
+  activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
+
+  const utter = new SpeechSynthesisUtterance(activeEl.dataset.text);
+  const voices = window.speechSynthesis.getVoices();
+  // Пошук українського голосу в системі/браузері
+  const ukVoice = voices.find(v => v.lang.includes("uk")) || voices.find(v => v.lang.includes("ru"));
+  if (ukVoice) utter.voice = ukVoice;
+  utter.lang = "uk-UA";
+  utter.rate = 0.88;  // Трохи повільніший, ліричний темп
+  utter.pitch = 0.95;
+
+  utter.onend = () => {
+    currentIdx++;
+    if (isSpeaking) setTimeout(speakNext, 450); // Пауза між строфами
+  };
+  utter.onerror = () => stopSpeech();
+
+  window.speechSynthesis.speak(utter);
+}
+
+btn.addEventListener("click", () => {
+  if (isSpeaking) {
+    stopSpeech();
+  } else {
+    isSpeaking = true;
+    currentIdx = 0;
+    btn.textContent = "⏹ Зупинити";
+    // Зачитуємо заголовок, потім строфи
+    const titleUtter = new SpeechSynthesisUtterance("Між нами залишилась тиша");
+    const voices = window.speechSynthesis.getVoices();
+    const ukVoice = voices.find(v => v.lang.includes("uk")) || voices.find(v => v.lang.includes("ru"));
+    if (ukVoice) titleUtter.voice = ukVoice;
+    titleUtter.lang = "uk-UA";
+    titleUtter.rate = 0.85;
+    titleUtter.onend = () => {
+      if (isSpeaking) setTimeout(speakNext, 500);
+    };
+    window.speechSynthesis.speak(titleUtter);
+  }
+});
+
+// Підвантаження списку голосів у Chrome/Edge
+window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+
+// === 2. ФОНОВА АНІМАЦІЯ ЧЕРВОНОГО 3D-СЕРЦЯ ===
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 
 let w = canvas.width = window.innerWidth;
 let h = canvas.height = window.innerHeight;
+window.addEventListener("resize", () => {
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+});
 
-const WHITE_SHADES = ["#ffffff", "#f8fafc", "#e2e8f0", "#cbd5e1"];
-const particles = [];
-const COUNT = 5500;
-
-// 1. Генерация точек 3D-сердца
-const heartCoords = [];
-while (heartCoords.length < COUNT) {
+const COLORS = ["#ff0a2b", "#ef4444", "#dc2626", "#f87171", "#ff4d6d"];
+const heartPts = [];
+while (heartPts.length < 4000) {
   const x = (Math.random() * 2 - 1) * 1.4;
   const y = (Math.random() * 2 - 1) * 1.4;
   const z = (Math.random() * 2 - 1) * 1.4;
   const a = x * x + (9 / 4) * y * y + z * z - 1;
   const val = a * a * a - x * x * z * z * z - (9 / 80) * y * y * z * z * z;
-
-  if (val <= 0 && val >= -0.17) {
-    heartCoords.push({ x: x, y: -z, z: y });
+  if (val <= 0 && val >= -0.16) {
+    heartPts.push({
+      x, y: -z, z: y,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      size: Math.random() * 1.4 + 0.5
+    });
   }
 }
 
-// 2. Генерация точек для текста "Даня ты лох"
-let textCoords = [];
-function buildTextCoords() {
-  const off = document.createElement("canvas");
-  off.width = w;
-  off.height = h;
-  const octx = off.getContext("2d");
-
-  octx.fillStyle = "#fff";
-  octx.textAlign = "center";
-  octx.textBaseline = "middle";
-
-  if (w < 650) {
-    // На телефоне — в две крупные строки
-    const fontSize = Math.min(w * 0.22, 95);
-    octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-    octx.fillText("Даня", w / 2, h / 2 - fontSize * 0.6);
-    octx.fillText("ты лох", w / 2, h / 2 + fontSize * 0.6);
-  } else {
-    // На компьютере — в одну строку
-    const fontSize = Math.min(w * 0.12, 135);
-    octx.font = `900 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
-    octx.fillText("Даня ты лох", w / 2, h / 2);
-  }
-
-  const img = octx.getImageData(0, 0, w, h).data;
-  const pts = [];
-  const step = w < 650 ? 2 : 3;
-
-  for (let y = 0; y < h; y += step) {
-    for (let x = 0; x < w; x += step) {
-      if (img[(y * w + x) * 4 + 3] > 128) {
-        pts.push({ x, y });
-      }
-    }
-  }
-  textCoords = pts;
-}
-buildTextCoords();
-
-window.addEventListener("resize", () => {
-  w = canvas.width = window.innerWidth;
-  h = canvas.height = window.innerHeight;
-  buildTextCoords();
-});
-
-for (let i = 0; i < COUNT; i++) {
-  particles.push({
-    hx: heartCoords[i].x,
-    hy: heartCoords[i].y,
-    hz: heartCoords[i].z,
-    x: w / 2,
-    y: h / 2,
-    vx: 0,
-    vy: 0,
-    size: Math.random() * 1.5 + 0.6,
-    color: WHITE_SHADES[Math.floor(Math.random() * WHITE_SHADES.length)],
-    speed: 0.045 + Math.random() * 0.045
+const ringPts = [];
+for (let i = 0; i < 1000; i++) {
+  const ang = Math.random() * Math.PI * 2;
+  const rad = 0.2 + Math.random() * 1.15;
+  ringPts.push({
+    x: Math.cos(ang) * rad, y: 1.25, z: Math.sin(ang) * rad,
+    color: i % 4 === 0 ? "#fca5a5" : "#ef4444",
+    size: Math.random() * 1.2 + 0.4
   });
 }
 
-let state = "heart";
-let stateTimer = 0;
-
-function triggerExplode() {
-  state = "explode";
-  stateTimer = 0;
-  for (let i = 0; i < COUNT; i++) {
-    const p = particles[i];
-    const ang = Math.random() * Math.PI * 2;
-    const force = 5 + Math.random() * 15;
-    p.vx = Math.cos(ang) * force;
-    p.vy = Math.sin(ang) * force;
-  }
-}
-
-function resetToHeart() {
-  state = "heart";
-  stateTimer = 0;
-}
-
-window.addEventListener("pointerdown", () => {
-  if (state === "heart") triggerExplode();
-  else resetToHeart();
-});
-
 let time = 0;
-function animate() {
-  ctx.fillStyle = "rgba(0, 0, 0, 0.3)";
+function draw() {
+  ctx.fillStyle = "#000";
   ctx.fillRect(0, 0, w, h);
 
-  stateTimer++;
-  if (state === "heart" && stateTimer > 180) {
-    triggerExplode();
-  } else if (state === "explode" && stateTimer > 40) {
-    state = "text";
-    stateTimer = 0;
-  }
-
   const cx = w / 2;
-  const cy = h / 2;
-  const scale = Math.min(w, h) * 0.27;
-  const beat = 1 + Math.sin(time * 3.5) * 0.045;
-  const rotY = time * 0.65;
+  const cy = h / 2 - 20;
+  const scale = Math.min(w, h) * 0.28;
+  const beat = 1 + Math.sin(time * 3.2) * 0.045;
+  const rotY = time * 0.5;
   const cosY = Math.cos(rotY);
   const sinY = Math.sin(rotY);
 
   ctx.globalCompositeOperation = "lighter";
 
-  for (let i = 0; i < COUNT; i++) {
-    const p = particles[i];
-
-    if (state === "heart") {
-      const rx = (p.hx * cosY - p.hz * sinY) * beat;
-      const rz = (p.hx * sinY + p.hz * cosY) * beat;
-      const ry = p.hy * beat;
-      const fov = 3.2 / (3.2 + rz);
-
-      const tx = cx + rx * scale * fov;
-      const ty = cy + ry * scale * fov;
-
-      p.x += (tx - p.x) * 0.12;
-      p.y += (ty - p.y) * 0.12;
-      ctx.globalAlpha = Math.max(0.25, Math.min(0.95, fov * 0.85));
-    } else if (state === "explode") {
-      p.x += p.vx;
-      p.y += p.vy;
-      p.vx *= 0.92;
-      p.vy *= 0.92;
-      ctx.globalAlpha = 0.85;
-    } else if (state === "text") {
-      const target = textCoords[i % textCoords.length];
-      if (target) {
-        p.x += (target.x - p.x) * p.speed;
-        p.y += (target.y - p.y) * p.speed;
-      }
-      ctx.globalAlpha = 0.95;
-    }
-
+  for (let i = 0; i < heartPts.length; i++) {
+    const p = heartPts[i];
+    const rx = (p.x * cosY - p.z * sinY) * beat;
+    const rz = (p.x * sinY + p.z * cosY) * beat;
+    const ry = p.y * beat;
+    const fov = 3.2 / (3.2 + rz);
     ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0.15, Math.min(0.85, fov * 0.65));
     ctx.beginPath();
-    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+    ctx.arc(cx + rx * scale * fov, cy + ry * scale * fov, p.size * fov, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  const rCos = Math.cos(-rotY * 0.7);
+  const rSin = Math.sin(-rotY * 0.7);
+  for (let i = 0; i < ringPts.length; i++) {
+    const p = ringPts[i];
+    const rx = p.x * rCos - p.z * rSin;
+    const rz = p.x * rSin + p.z * rCos;
+    const fov = 3.2 / (3.2 + rz);
+    ctx.fillStyle = p.color;
+    ctx.globalAlpha = Math.max(0.15, Math.min(0.75, fov * 0.55));
+    ctx.beginPath();
+    ctx.arc(cx + rx * scale * fov, cy + (p.y + rz * 0.15) * scale * fov, p.size * fov, 0, Math.PI * 2);
     ctx.fill();
   }
 
   ctx.globalCompositeOperation = "source-over";
   time += 0.025;
-  requestAnimationFrame(animate);
+  requestAnimationFrame(draw);
 }
-
-animate();
+draw();
 </script>
 </body>
 </html>
