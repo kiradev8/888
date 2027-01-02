@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="uk">
+<html lang="ru">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Між нами залишилась тиша</title>
+  <title>Между нами осталась тишина</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -53,7 +53,7 @@
       font-size: 1.05rem;
       line-height: 1.65;
       color: rgba(255, 255, 255, 0.82);
-      transition: all 0.5s ease;
+      transition: all 0.4s ease;
     }
     .stanza.active {
       color: #ffffff;
@@ -88,55 +88,55 @@
 <canvas id="c"></canvas>
 
 <div class="overlay" id="box">
-  <h1 id="title">«Між нами залишилась тиша»</h1>
+  <h1 id="title">«Между нами осталась тишина»</h1>
 
-  <div class="stanza" data-text="Я так давно тебе не бачу, що час стирає силует. Та іноді від болю плачу, хоча давно минув сюжет.">
-    я так давно тебе не бачу,<br>
-    що час стирає силует.<br>
-    та іноді від болю плачу,<br>
-    хоча давно минув сюжет.
+  <div class="stanza" data-text="Я так давно тебя не вижу, что время стёрло силуэт, но иногда во снах услышу знакомый голос прошлых лет.">
+    я так давно тебя не вижу,<br>
+    что время стёрло силуэт.<br>
+    но иногда во снах услышу<br>
+    знакомый голос прошлых лет.
   </div>
 
-  <div class="stanza" data-text="Твоє ім’я звучить несміло у спогадах минулих днів. Ми так багато не зуміли, не зберегли своїх світів.">
-    твоє ім’я звучить несміло<br>
-    у спогадах минулих днів.<br>
-    ми так багато не зуміли,<br>
-    не зберегли своїх світів.
+  <div class="stanza" data-text="Твоё имя звучит несмело в воспоминаниях былых дней, мы так многого не сумели, не сберегли любви своей.">
+    твоё имя звучит несмело<br>
+    в воспоминаниях былых дней.<br>
+    мы так многого не сумели,<br>
+    не сберегли любви своей.
   </div>
 
-  <div class="stanza" data-text="Я досі пам’ятаю ночі, коли мовчання було зайвим, коли дивились прямо в очі і вірили словам невчасним.">
-    я досі пам’ятаю ночі,<br>
-    коли мовчання було зайвим,<br>
-    коли дивились прямо в очі<br>
-    і вірили словам невчасним.
+  <div class="stanza" data-text="Я помню наши разговоры, бессонные ночи до зари, когда не требовалось слова, чтоб рассказать о том, что внутри.">
+    я помню наши разговоры,<br>
+    бессонные ночи до зари,<br>
+    когда не требовалось слова,<br>
+    чтоб рассказать о том, что внутри.
   </div>
 
-  <div class="stanza" data-text="Тепер між нами — кілометри, чужі думки, холодний час. І навіть ті знайомі метри вже не повернуть більше нас.">
-    тепер між нами — кілометри,<br>
-    чужі думки, холодний час.<br>
-    і навіть ті знайомі метри<br>
-    вже не повернуть більше нас.
+  <div class="stanza" data-text="Теперь меж нами километры, чужие мысли, новый путь, и даже самые светлые моменты уже обратно не вернуть.">
+    теперь меж нами километры,<br>
+    чужие мысли, новый путь.<br>
+    и даже самые светлые моменты<br>
+    уже обратно не вернуть.
   </div>
 
-  <div class="stanza" data-text="Я не шукаю виправдання, не звинувачую тебе. Лиш іноді приходить усвідомлення, що щось важливе вже мине.">
-    я не шукаю виправдання,<br>
-    не звинувачую тебе.<br>
-    лиш іноді приходить усвідомлення,<br>
-    що щось важливе вже мине.
+  <div class="stanza" data-text="Я не ищу вины и правды, не жду признаний и звонков, но почему-то в тихий вечер мне не хватает тех времён.">
+    я не ищу вины и правды,<br>
+    не жду признаний и звонков.<br>
+    но почему-то в тихий вечер<br>
+    мне не хватает тех времён.
   </div>
 
-  <div class="stanza" data-text="І, може, ми зустрінемось випадково, серед чужих облич і метушні. Та не скажу тобі ні слова — бо ми давно вже не одні.">
-    і, може, ми зустрінемось випадково,<br>
-    серед чужих облич і метушні.<br>
-    та не скажу тобі ні слова —<br>
-    бо ми давно вже не одні.
+  <div class="stanza" data-text="И, может, встретимся случайно среди знакомых силуэтов, но промолчу, ведь между нами давно не осталось ответов.">
+    и, может, встретимся случайно<br>
+    среди знакомых силуэтов.<br>
+    но промолчу, ведь между нами<br>
+    давно не осталось ответов.
   </div>
 
-  <button class="btn-voice" id="voiceBtn">🔊 Слухати вірш</button>
+  <button class="btn-voice" id="voiceBtn">🔊 Слушать стих</button>
 </div>
 
 <script>
-// === 1. ОЗВУЧЕННЯ ТЕКСТУ ГОЛОСОМ ===
+// === 1. ОЗВУЧКА ТЕКСТА ГОЛОСОМ (БЕЗ БОЛЬШИХ ПАУЗ) ===
 const btn = document.getElementById("voiceBtn");
 const stanzas = Array.from(document.querySelectorAll(".stanza"));
 let isSpeaking = false;
@@ -145,8 +145,14 @@ let currentIdx = 0;
 function stopSpeech() {
   window.speechSynthesis.cancel();
   isSpeaking = false;
-  btn.textContent = "🔊 Слухати вірш";
+  btn.textContent = "🔊 Слушать стих";
   stanzas.forEach(s => s.classList.remove("active"));
+}
+
+function getRuVoice() {
+  const voices = window.speechSynthesis.getVoices();
+  return voices.find(v => v.lang.includes("ru") && (v.name.includes("Dmitry") || v.name.includes("Svetlana") || v.name.includes("Google")))
+      || voices.find(v => v.lang.includes("ru"));
 }
 
 function speakNext() {
@@ -161,17 +167,15 @@ function speakNext() {
   activeEl.scrollIntoView({ behavior: "smooth", block: "center" });
 
   const utter = new SpeechSynthesisUtterance(activeEl.dataset.text);
-  const voices = window.speechSynthesis.getVoices();
-  // Пошук українського голосу в системі/браузері
-  const ukVoice = voices.find(v => v.lang.includes("uk")) || voices.find(v => v.lang.includes("ru"));
-  if (ukVoice) utter.voice = ukVoice;
-  utter.lang = "uk-UA";
-  utter.rate = 0.88;  // Трохи повільніший, ліричний темп
-  utter.pitch = 0.95;
+  const voice = getRuVoice();
+  if (voice) utter.voice = voice;
+  utter.lang = "ru-RU";
+  utter.rate = 0.95;
+  utter.pitch = 0.96;
 
   utter.onend = () => {
     currentIdx++;
-    if (isSpeaking) setTimeout(speakNext, 450); // Пауза між строфами
+    if (isSpeaking) setTimeout(speakNext, 80); // Минимальная пауза между строфами
   };
   utter.onerror = () => stopSpeech();
 
@@ -184,25 +188,22 @@ btn.addEventListener("click", () => {
   } else {
     isSpeaking = true;
     currentIdx = 0;
-    btn.textContent = "⏹ Зупинити";
-    // Зачитуємо заголовок, потім строфи
-    const titleUtter = new SpeechSynthesisUtterance("Між нами залишилась тиша");
-    const voices = window.speechSynthesis.getVoices();
-    const ukVoice = voices.find(v => v.lang.includes("uk")) || voices.find(v => v.lang.includes("ru"));
-    if (ukVoice) titleUtter.voice = ukVoice;
-    titleUtter.lang = "uk-UA";
-    titleUtter.rate = 0.85;
+    btn.textContent = "⏹ Остановить";
+    const titleUtter = new SpeechSynthesisUtterance("Между нами осталась тишина.");
+    const voice = getRuVoice();
+    if (voice) titleUtter.voice = voice;
+    titleUtter.lang = "ru-RU";
+    titleUtter.rate = 0.95;
     titleUtter.onend = () => {
-      if (isSpeaking) setTimeout(speakNext, 500);
+      if (isSpeaking) setTimeout(speakNext, 120);
     };
     window.speechSynthesis.speak(titleUtter);
   }
 });
 
-// Підвантаження списку голосів у Chrome/Edge
 window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
 
-// === 2. ФОНОВА АНІМАЦІЯ ЧЕРВОНОГО 3D-СЕРЦЯ ===
+// === 2. ФОНОВАЯ АНИМАЦИЯ КРАСНОГО 3D-СЕРДЦА ===
 const canvas = document.getElementById("c");
 const ctx = canvas.getContext("2d");
 
